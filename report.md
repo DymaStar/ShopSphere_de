@@ -9,6 +9,18 @@
 
 ---
 
+**Interaktive Präsentation:**  
+https://dymastar.github.io/shopsphere_final_project_DS/
+
+**GitHub Repository:**  
+https://github.com/DymaStar/ShopSphere_de
+
+**Tableau Public:**  
+https://public.tableau.com/views/ShopSphere_de/CEO-Dashboard?:showVizHome=no
+
+**SQL-Ergebnisse:**  
+https://github.com/DymaStar/ShopSphere_de/tree/main/SQL/results
+
 ## 1. Executive Summary und Geschäftsproblem
 
 ShopSphere ist ein globaler Online-Marktplatz mit sieben Produktkategorien und fünf Regionen. Die Analyse beantwortet nicht nur die Frage, ob das Unternehmen wächst, sondern vor allem, ob dieses Wachstum **effizient, profitabel und steuerbar** ist.
