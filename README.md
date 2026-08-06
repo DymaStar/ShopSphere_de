@@ -4,6 +4,13 @@
 
 ShopSphere ist ein durchgängiges Data-Analytics-Projekt für den Zeitraum 2022–2024. Ziel ist nicht nur die Messung des Unternehmenswachstums, sondern auch die Bewertung seiner **Qualität**: Marketingeffizienz, Kundenwert, Kategorieökonomie, regionales Potenzial, Umsatzkonzentration und das Ergebnis eines Checkout-A/B-Tests.
 
+## Live-Projekt
+
+- [Interaktive ShopSphere-Präsentation](https://dymastar.github.io/shopsphere_final_project_DS/)
+- [Tableau Public — CEO Dashboard](https://public.tableau.com/views/ShopSphere_de/CEO-Dashboard?:showVizHome=no)
+- [GitHub Repository](https://github.com/DymaStar/ShopSphere_de)
+- [SQL-Ergebnisse](SQL/results/)
+
 ## Navigation
 
 - [Vollständiger Analysebericht](report.md)
@@ -15,7 +22,8 @@ ShopSphere ist ein durchgängiges Data-Analytics-Projekt für den Zeitraum 2022�
 - [Zusatzaufgabe: CoffeeTime-Umsatzprognose](Python/CoffeeTime_Forecast/CoffeeTime_Forecast_Completed_DE.ipynb)
 - [Terminologie UA–EN–DE](docs/ShopSphere_Terminology_UA_EN_DE.xlsx)
 - [Tableau Public – Deutsche Version](https://public.tableau.com/app/profile/dmytro.starodub8442/viz/ShopSphere_de/DashboardCheckout-AB-Test)
-
+- [Ergebnisse der fünf SQL-Abfragen](SQL/results/)
+  
 ## Dashboard-Vorschau
 
 ![ShopSphere CEO Dashboard](assets/dashboards/dashboard-ceo.png)
