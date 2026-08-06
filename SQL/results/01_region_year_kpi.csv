@@ -1,0 +1,16 @@
+﻿region,order_year,total_net_revenue,total_orders,average_order_value
+Europe,2022,100827.26,380,265.33
+Europe,2023,315070.82,1101,286.17
+Europe,2024,545631.86,1911,285.52
+Latin America,2022,12138.04,54,224.78
+Latin America,2023,70178.83,268,261.86
+Latin America,2024,321390.58,1207,266.27
+Middle East,2022,5889.8,33,178.48
+Middle East,2023,53547.54,223,240.12
+Middle East,2024,281074.63,955,294.32
+North America,2022,80204.08,254,315.76
+North America,2023,235736.97,848,277.99
+North America,2024,718726.68,2632,273.07
+Southeast Asia,2022,12721.48,44,289.12
+Southeast Asia,2023,106973.34,335,319.32
+Southeast Asia,2024,613904.12,2029,302.56
