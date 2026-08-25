@@ -28,6 +28,10 @@
       --warning-dark: #9a3412;
       --warning-bg: #fff7ed;
       --warning-line: #fdba74;
+      --note-ink: #3f5d61;
+      --note-bg: #f4f9f8;
+      --note-line: #dbe9e7;
+      --note-icon-bg: rgba(15, 118, 110, 0.08);
       --shadow: 0 18px 50px rgba(15, 79, 74, 0.11);
       --radius: 22px;
       --max: 1220px;
@@ -240,13 +244,21 @@
     .data-card b { display: block; font-size: 1.35rem; }
     .data-card span { color: var(--muted); font-size: .83rem; }
     .quality-note {
-      margin-top: 22px; display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: start;
-      padding: 23px 24px; border-radius: 20px; border: 1px solid var(--warning-line); background: var(--warning-bg);
-      box-shadow: 0 10px 26px rgba(154,52,18,.06);
+      margin-top: 22px; border-radius: 20px; border: 1px solid var(--note-line); background: var(--note-bg);
+      box-shadow: 0 8px 20px rgba(15, 79, 74, 0.05); overflow: hidden;
     }
-    .quality-note .card-icon { color: var(--warning-dark); background: rgba(217,119,6,.12); margin: 0; }
-    .quality-note strong { display:block; color: var(--warning-dark); font-size: 1.02rem; margin-bottom: 5px; }
-    .quality-note .muted { color: #5f3b22; font-size: 1rem; line-height: 1.68; }
+    .quality-note-toggle {
+      width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center;
+      padding: 16px 22px; border: 0; background: transparent; cursor: pointer; font: inherit; text-align: left;
+    }
+    .quality-note .card-icon { color: var(--note-ink); background: var(--note-icon-bg); margin: 0; opacity: .85; }
+    .quality-note strong { display:block; color: var(--note-ink); font-size: .95rem; font-weight: 600; }
+    .quality-note-chevron { color: var(--note-ink); opacity: .6; transition: transform .2s ease; flex: 0 0 auto; }
+    .quality-note-chevron svg { width: 18px; height: 18px; }
+    .quality-note.open .quality-note-chevron { transform: rotate(180deg); }
+    .quality-note-panel { max-height: 0; overflow: hidden; transition: max-height .28s ease; }
+    .quality-note-panel .muted { color: var(--muted); font-size: .95rem; line-height: 1.68; padding: 0 22px 20px 78px; }
+
 
     .kpi-strip { display: grid; grid-template-columns: repeat(5,1fr); gap: 14px; }
     .kpi-card {
@@ -284,6 +296,12 @@
     .sql-detail { padding: 26px; background: #11292e; }
     .sql-detail h4 { margin: 0 0 8px; font-size: .82rem; text-transform: uppercase; letter-spacing: .1em; color: #5eead4; }
     .sql-detail p { color: #b7ced0; }
+    .logic-disclosure { margin: 0 0 22px; border: 1px dashed rgba(94,234,212,.35); border-radius: 12px; padding: 4px 14px; background: rgba(94,234,212,.04); }
+    .logic-disclosure summary { cursor: pointer; list-style: none; padding: 10px 0; font-size: .82rem; text-transform: uppercase; letter-spacing: .08em; color: #5eead4; display: flex; align-items: center; gap: 8px; user-select: none; }
+    .logic-disclosure summary::-webkit-details-marker { display: none; }
+    .logic-disclosure summary::before { content: '▸'; display: inline-block; transition: transform .18s ease; font-size: .9em; }
+    .logic-disclosure[open] summary::before { transform: rotate(90deg); }
+    .logic-disclosure p { margin: 0 0 14px; color: #9fb8ba; font-size: .95rem; }
     .result-table { width: 100%; border-collapse: collapse; margin: 15px 0 20px; font-size: .78rem; }
     .result-table th, .result-table td { padding: 9px 7px; border-bottom: 1px solid #2b484d; text-align: left; }
     .result-table th { color: #7dd3c7; font-weight: 800; }
@@ -515,7 +533,7 @@
     }
 
     @media print {
-      .site-header, .progress, .section-dots, .hero-actions, .tableau-actions, .sql-controls, .copy-button { display: none !important; }
+      .site-header, .progress, .section-dots, .hero-actions, .tableau-actions, .sql-controls, .copy-button, .quality-note { display: none !important; }
       body { background: #fff; }
       .section, .hero { padding: 30px 0; }
       .hero { min-height: auto; }
@@ -676,10 +694,13 @@
         <div class="card data-card"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16H5z" stroke="currentColor" stroke-width="1.8"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div><div><b>250 + 216</b><span>products + marketing records</span></div></div>
       </div>
 
-      <div class="quality-note">
-        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 2.8 20h18.4L12 3Z" stroke="currentColor" stroke-width="1.8"/><path d="M12 9v5M12 17.5v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
-        <div>
+      <div class="quality-note" id="quality-note">
+        <button class="quality-note-toggle" type="button" id="quality-note-btn" aria-expanded="false" aria-controls="quality-note-panel">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.8"/><path d="M15.3 15.3 20 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
           <strong data-i18n="grainTitle">Критична перевірка grain після JOIN</strong>
+          <span class="quality-note-chevron"><svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+        <div class="quality-note-panel" id="quality-note-panel">
           <div class="muted" data-i18n="grainText">JOIN orders → order_items збільшує 12,274 рядки до 26,068. Наївний SUM(net_amount) дає $10,041,594.67 замість правильних $3,474,016.03. Тому KPI рахуються на правильному рівні деталізації, а orders — через COUNT(DISTINCT order_id).</div>
         </div>
       </div>
@@ -717,8 +738,10 @@
             <pre><code id="sql-code"></code></pre>
           </div>
           <div class="sql-detail">
-            <h4 data-i18n="logicLabel">Логіка</h4>
-            <p id="sql-logic"></p>
+            <details class="logic-disclosure">
+              <summary data-i18n="logicLabel">Логіка</summary>
+              <p id="sql-logic"></p>
+            </details>
             <h4 data-i18n="resultLabel">Фрагмент результату</h4>
             <div id="sql-result"></div>
             <h4 data-i18n="insightLabel">Висновок</h4>
@@ -835,9 +858,15 @@
               <tr><td data-i18n="repeatCustomers">Repeat customers</td><td>$282.65</td><td>$273.51</td><td class="negative">−$9.14</td><td>0.316</td></tr>
             </tbody>
           </table>
-          <div class="quality-note" style="margin-top:18px">
-            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 2.8 20h18.4L12 3Z" stroke="currentColor" stroke-width="1.8"/><path d="M12 9v5M12 17.5v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
-            <div><strong data-i18n="honestTitle">Чесна подача результату</strong><div class="muted" data-i18n="honestText">Показувати Overall, New і Repeat разом із sample size, difference, confidence interval та p-value — без вибіркового позитивного заголовка.</div></div>
+          <div class="quality-note" id="honest-note" style="margin-top:18px">
+            <button class="quality-note-toggle" type="button" id="honest-note-btn" aria-expanded="false" aria-controls="honest-note-panel">
+              <div class="card-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.8"/><path d="M15.3 15.3 20 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+              <strong data-i18n="honestTitle">Чесна подача результату</strong>
+              <span class="quality-note-chevron"><svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </button>
+            <div class="quality-note-panel" id="honest-note-panel">
+              <div class="muted" data-i18n="honestText">Показувати Overall, New і Repeat разом із sample size, difference, confidence interval та p-value — без вибіркового позитивного заголовка.</div>
+            </div>
           </div>
         </div>
       </div>
@@ -876,7 +905,7 @@
   </main>
 
   <footer>
-    <div>© 2026 Dmytro Starodub · ShopSphere Data Analytics Project</div>
+    <div>© 2026 Dmytro Starodub · ShopSphere Data Analytics Project · <a href="https://dymastar.github.io/dmytro-starodub-portfolio/#projects" data-i18n="backToPortfolio">← Назад до портфоліо</a></div>
     <div><a href="https://github.com/DymaStar/shopsphere_final_project_DS" target="_blank" rel="noopener">UA Repository</a> · <a href="https://github.com/DymaStar/ShopSphere_de" target="_blank" rel="noopener">DE Repository</a></div>
   </footer>
 
@@ -929,7 +958,7 @@
         tableauEyebrow: '03 · Interactive Tableau', tableauTitle: 'Інтерактивні Tableau-дашборди', tableauLead: 'Тут зібрано головний огляд результатів. Перемикач UA/DE відкриває відповідну мовну версію workbook, а вкладки Tableau ведуть до CEO Dashboard, Business Cases та A/B Test.', interactiveWorkbook: 'Interactive Tableau Workbook', reload: 'Оновити', fullScreen: 'На весь екран', openPublic: 'Tableau Public', tableauLoading: 'Завантаження інтерактивного dashboard', tableauOffline: 'Tableau потребує інтернету. Решта сайту працює як один автономний HTML-файл.', tableauNote: 'Використовуйте вкладки Tableau всередині workbook, щоб перейти від CEO Overview до Business Cases та Checkout A/B Test.', tableauPoint1: 'пікова місячна Net Revenue у грудні 2024', tableauPoint2: 'Organic має найвищий, Paid Search — найнижчий ROAS', tableauPoint3: 'частка Electronics у Category Net Revenue', tableauPoint4: 'виручки створюють Top 5% customers',
         insightsEyebrow: '04 · Key Insights', insightsTitle: 'П’ять ключових управлінських висновків', insightsLead: 'Результати згруповані за головними напрямами бізнесу. Кожна картка показує факт із даних, його значення та рекомендовану дію.',
         abEyebrow: '05 · Checkout A/B Experiment', abTitle: 'Сегментоване рішення для Variant B', abLead: 'Загальний результат не підтверджує перевагу Variant B для всіх клієнтів. Позитивний і статистично значущий ефект виявлено лише для New customers.', decisionBadge: 'Decision', decisionTitle: 'Не впроваджувати для всіх клієнтів', decisionText: 'Впроваджувати Variant B лише для New customers, а Variant A залишити для Repeat customers і продовжити моніторинг.', decision1: 'New customers: +$63.29 AOV, p = 0.003', decision2: 'Overall: +$5.54, p = 0.513 — доказу переваги немає', decision3: 'Repeat customers: −$9.14, результат незначущий', abTableTitle: 'Welch t-test: AOV by segment', abMethod: 'Одиниця аналізу — замовлення. New = 0–60 днів після signup date.', segment: 'Segment', newCustomers: 'New customers', repeatCustomers: 'Repeat customers', honestTitle: 'Як правильно інтерпретувати результат', honestText: 'Рішення не базується лише на загальному AOV: Overall, New і Repeat потрібно оцінювати разом із різницею, confidence interval та p-value.',
-        recEyebrow: '06 · Recommendations', recTitle: 'П’ять пріоритетів для керованого зростання', recLead: 'Кожен пріоритет пов’язаний із конкретним результатом аналізу та пояснює, яку дію варто виконати далі.', limitationsEyebrow: '07 · Limitations', limitationsTitle: 'Межі інтерпретації результатів', limitationsLead: 'Ці обмеження показують, де результати є надійним бізнес-сигналом, але ще не доводять причинність або повну прибутковість.', conclusionEyebrow: 'Final Conclusion', conclusionTitle: 'ShopSphere зростає, але якість зростання суттєво відрізняється між каналами, категоріями, регіонами та сегментами клієнтів.', conclusionText: 'Наступний крок компанії — поєднати revenue growth із margin, customer value, return risk та контрольованими експериментами.', openReport: 'Відкрити Report', copied: 'SQL-код скопійовано', fullscreenHint: 'Для навігації між розділами використовуйте ← →', reloadDone: 'Tableau перезавантажено'
+        recEyebrow: '06 · Recommendations', recTitle: 'П’ять пріоритетів для керованого зростання', recLead: 'Кожен пріоритет пов’язаний із конкретним результатом аналізу та пояснює, яку дію варто виконати далі.', limitationsEyebrow: '07 · Limitations', limitationsTitle: 'Межі інтерпретації результатів', limitationsLead: 'Ці обмеження показують, де результати є надійним бізнес-сигналом, але ще не доводять причинність або повну прибутковість.', conclusionEyebrow: 'Final Conclusion', conclusionTitle: 'ShopSphere зростає, але якість зростання суттєво відрізняється між каналами, категоріями, регіонами та сегментами клієнтів.', conclusionText: 'Наступний крок компанії — поєднати revenue growth із margin, customer value, return risk та контрольованими експериментами.', openReport: 'Відкрити Report', copied: 'SQL-код скопійовано', fullscreenHint: 'Для навігації між розділами використовуйте ← →', reloadDone: 'Tableau перезавантажено', backToPortfolio: '← Назад до портфоліо'
       },
       de: {
         skip: 'Zum Inhalt springen', navOverview: 'Überblick', navData: 'Daten', navSql: 'SQL', navTableau: 'Tableau', navInsights: 'Erkenntnisse', navRecommendations: 'Empfehlungen',
@@ -941,7 +970,7 @@
         tableauEyebrow: '03 · Interactive Tableau', tableauTitle: 'Interaktive Tableau-Dashboards', tableauLead: 'Hier finden Sie den zentralen Überblick über die Ergebnisse. Der UA/DE-Schalter öffnet die passende Sprachversion; die Tableau-Tabs führen zu CEO Dashboard, Business Cases und A/B Test.', interactiveWorkbook: 'Interaktive Tableau-Arbeitsmappe', reload: 'Neu laden', fullScreen: 'Vollbild', openPublic: 'Tableau Public', tableauLoading: 'Interaktives Dashboard wird geladen', tableauOffline: 'Tableau benötigt Internet. Der übrige Teil der Website funktioniert als eine autonome HTML-Datei.', tableauNote: 'Verwenden Sie die Tableau-Tabs innerhalb der Arbeitsmappe, um von CEO Overview zu Business Cases und Checkout A/B Test zu wechseln.', tableauPoint1: 'höchster monatlicher Nettoumsatz im Dezember 2024', tableauPoint2: 'Organic hat den höchsten, Paid Search den niedrigsten ROAS', tableauPoint3: 'Anteil von Electronics am Kategorie-Nettoumsatz', tableauPoint4: 'des Umsatzes kommen von den Top 5 % der Kunden',
         insightsEyebrow: '04 · Key Insights', insightsTitle: 'Fünf zentrale Management-Erkenntnisse', insightsLead: 'Die Ergebnisse sind nach den wichtigsten Geschäftsbereichen geordnet. Jede Karte zeigt einen Datenfakt, seine Bedeutung und eine empfohlene Handlung.',
         abEyebrow: '05 · Checkout A/B Experiment', abTitle: 'Segmentierte Entscheidung für Variante B', abLead: 'Das Gesamtergebnis bestätigt keinen Vorteil von Variante B für alle Kunden. Ein positiver und statistisch signifikanter Effekt zeigt sich nur bei Neukunden.', decisionBadge: 'Entscheidung', decisionTitle: 'Kein Rollout für alle Kunden', decisionText: 'Variante B nur für Neukunden einführen, Variante A für Bestandskunden beibehalten und weiter beobachten.', decision1: 'Neukunden: +$63.29 AOV, p = 0.003', decision2: 'Gesamt: +$5.54, p = 0.513 — kein Nachweis eines Vorteils', decision3: 'Bestandskunden: −$9.14, Ergebnis nicht signifikant', abTableTitle: 'Welch-t-Test: AOV nach Segment', abMethod: 'Analyseeinheit ist die Bestellung. Neukunden = 0–60 Tage nach dem Registrierungsdatum.', segment: 'Segment', newCustomers: 'Neukunden', repeatCustomers: 'Bestandskunden', honestTitle: 'So ist das Ergebnis zu lesen', honestText: 'Die Entscheidung basiert nicht nur auf dem gesamten AOV: Gesamt, Neukunden und Bestandskunden werden gemeinsam mit Differenz, Konfidenzintervall und p-Wert bewertet.',
-        recEyebrow: '06 · Recommendations', recTitle: 'Fünf Prioritäten für steuerbares Wachstum', recLead: 'Jede Priorität ist mit einem konkreten Analyseergebnis verbunden und erklärt die nächste sinnvolle Maßnahme.', limitationsEyebrow: '07 · Limitations', limitationsTitle: 'Grenzen der Ergebnisinterpretation', limitationsLead: 'Diese Grenzen zeigen, wo die Ergebnisse ein verlässliches Geschäftssignal liefern, aber noch keine Kausalität oder vollständige Profitabilität beweisen.', conclusionEyebrow: 'Final Conclusion', conclusionTitle: 'ShopSphere wächst deutlich, aber die Qualität des Wachstums unterscheidet sich stark nach Kanal, Kategorie, Region und Kundensegment.', conclusionText: 'Der nächste Schritt ist, Umsatzwachstum mit Marge, Kundenwert, Retourenrisiko und kontrollierten Experimenten zu verbinden.', openReport: 'Bericht öffnen', copied: 'SQL-Code kopiert', fullscreenHint: 'Mit ← → zwischen den Abschnitten navigieren', reloadDone: 'Tableau wurde neu geladen'
+        recEyebrow: '06 · Recommendations', recTitle: 'Fünf Prioritäten für steuerbares Wachstum', recLead: 'Jede Priorität ist mit einem konkreten Analyseergebnis verbunden und erklärt die nächste sinnvolle Maßnahme.', limitationsEyebrow: '07 · Limitations', limitationsTitle: 'Grenzen der Ergebnisinterpretation', limitationsLead: 'Diese Grenzen zeigen, wo die Ergebnisse ein verlässliches Geschäftssignal liefern, aber noch keine Kausalität oder vollständige Profitabilität beweisen.', conclusionEyebrow: 'Final Conclusion', conclusionTitle: 'ShopSphere wächst deutlich, aber die Qualität des Wachstums unterscheidet sich stark nach Kanal, Kategorie, Region und Kundensegment.', conclusionText: 'Der nächste Schritt ist, Umsatzwachstum mit Marge, Kundenwert, Retourenrisiko und kontrollierten Experimenten zu verbinden.', openReport: 'Bericht öffnen', copied: 'SQL-Code kopiert', fullscreenHint: 'Mit ← → zwischen den Abschnitten navigieren', reloadDone: 'Tableau wurde neu geladen', backToPortfolio: '← Zurück zum Portfolio'
       }
     };
 
@@ -1202,6 +1231,15 @@
     }
 
     $('#hero-fullscreen').addEventListener('click', openSiteFullscreen);
+    $$('.quality-note-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const note = btn.closest('.quality-note');
+        const panel = note.querySelector('.quality-note-panel');
+        const open = note.classList.toggle('open');
+        btn.setAttribute('aria-expanded', String(open));
+        panel.style.maxHeight = open ? panel.scrollHeight + 'px' : '0';
+      });
+    });
     $('#header-fullscreen').addEventListener('click', openSiteFullscreen);
     $('#reload-tableau').addEventListener('click', () => { loadTableau(true); showToast(I18N[currentLang].reloadDone); });
     $('#fullscreen-tableau').addEventListener('click', async () => { try { await $('#tableau-card').requestFullscreen?.(); } catch {} setTimeout(scaleTableauFrame, 120); });
