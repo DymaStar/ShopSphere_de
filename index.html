@@ -124,6 +124,23 @@
     .icon-button svg { width: 19px; height: 19px; }
     .menu-button { display: none; }
 
+    .glossary-overlay {
+      position: fixed; inset: 0; background: rgba(8, 20, 22, .55); backdrop-filter: blur(2px);
+      display: none; place-items: center; z-index: 300; padding: 24px;
+    }
+    .glossary-overlay:not([hidden]) { display: grid; }
+    .glossary-modal {
+      width: min(560px, 100%); max-height: min(72vh, 640px); background: var(--surface);
+      border-radius: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden;
+    }
+    .glossary-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid var(--line); }
+    .glossary-head h3 { margin: 0; font-size: 1.05rem; color: var(--ink); }
+    .glossary-list { overflow-y: auto; padding: 8px 22px 20px; }
+    .glossary-item { padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .glossary-item:last-child { border-bottom: 0; }
+    .glossary-item dt { font-weight: 700; color: var(--primary-dark); font-size: .92rem; }
+    .glossary-item dd { margin: 3px 0 0; color: var(--muted); font-size: .92rem; line-height: 1.55; }
+
     main { overflow: clip; }
     section { scroll-margin-top: 88px; }
     .section {
@@ -533,7 +550,7 @@
     }
 
     @media print {
-      .site-header, .progress, .section-dots, .hero-actions, .tableau-actions, .sql-controls, .copy-button, .quality-note { display: none !important; }
+      .site-header, .progress, .section-dots, .hero-actions, .tableau-actions, .sql-controls, .copy-button, .quality-note, .glossary-overlay { display: none !important; }
       body { background: #fff; }
       .section, .hero { padding: 30px 0; }
       .hero { min-height: auto; }
@@ -571,6 +588,9 @@
           <button type="button" data-lang="uk" class="active">UA</button>
           <button type="button" data-lang="de">DE</button>
         </div>
+        <button class="icon-button" id="glossary-open" type="button" aria-label="Glossary" title="Словник термінів">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M11 8.2c0-1 .8-1.6 1.8-1.6 1 0 1.8.6 1.8 1.5 0 .9-.6 1.2-1.3 1.7-.6.4-1 .7-1 1.4M11.5 13.6v.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
         <button class="icon-button" id="header-fullscreen" type="button" aria-label="Fullscreen" title="Fullscreen">
           <svg viewBox="0 0 24 24" fill="none"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
@@ -580,6 +600,18 @@
       </div>
     </div>
   </header>
+
+  <div class="glossary-overlay" id="glossary-overlay" hidden>
+    <div class="glossary-modal" role="dialog" aria-modal="true" aria-labelledby="glossary-title">
+      <div class="glossary-head">
+        <h3 id="glossary-title" data-i18n="glossaryTitle">Словник термінів</h3>
+        <button class="icon-button" id="glossary-close" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="glossary-list" id="glossary-list"></div>
+    </div>
+  </div>
 
   <aside class="section-dots" aria-label="Section navigation">
     <a href="#overview" data-dot="overview" aria-label="Overview"></a>
@@ -958,7 +990,7 @@
         tableauEyebrow: '03 · Interactive Tableau', tableauTitle: 'Інтерактивні Tableau-дашборди', tableauLead: 'Тут зібрано головний огляд результатів. Перемикач UA/DE відкриває відповідну мовну версію workbook, а вкладки Tableau ведуть до CEO Dashboard, Business Cases та A/B Test.', interactiveWorkbook: 'Interactive Tableau Workbook', reload: 'Оновити', fullScreen: 'На весь екран', openPublic: 'Tableau Public', tableauLoading: 'Завантаження інтерактивного dashboard', tableauOffline: 'Tableau потребує інтернету. Решта сайту працює як один автономний HTML-файл.', tableauNote: 'Використовуйте вкладки Tableau всередині workbook, щоб перейти від CEO Overview до Business Cases та Checkout A/B Test.', tableauPoint1: 'пікова місячна Net Revenue у грудні 2024', tableauPoint2: 'Organic має найвищий, Paid Search — найнижчий ROAS', tableauPoint3: 'частка Electronics у Category Net Revenue', tableauPoint4: 'виручки створюють Top 5% customers',
         insightsEyebrow: '04 · Key Insights', insightsTitle: 'П’ять ключових управлінських висновків', insightsLead: 'Результати згруповані за головними напрямами бізнесу. Кожна картка показує факт із даних, його значення та рекомендовану дію.',
         abEyebrow: '05 · Checkout A/B Experiment', abTitle: 'Сегментоване рішення для Variant B', abLead: 'Загальний результат не підтверджує перевагу Variant B для всіх клієнтів. Позитивний і статистично значущий ефект виявлено лише для New customers.', decisionBadge: 'Decision', decisionTitle: 'Не впроваджувати для всіх клієнтів', decisionText: 'Впроваджувати Variant B лише для New customers, а Variant A залишити для Repeat customers і продовжити моніторинг.', decision1: 'New customers: +$63.29 AOV, p = 0.003', decision2: 'Overall: +$5.54, p = 0.513 — доказу переваги немає', decision3: 'Repeat customers: −$9.14, результат незначущий', abTableTitle: 'Welch t-test: AOV by segment', abMethod: 'Одиниця аналізу — замовлення. New = 0–60 днів після signup date.', segment: 'Segment', newCustomers: 'New customers', repeatCustomers: 'Repeat customers', honestTitle: 'Як правильно інтерпретувати результат', honestText: 'Рішення не базується лише на загальному AOV: Overall, New і Repeat потрібно оцінювати разом із різницею, confidence interval та p-value.',
-        recEyebrow: '06 · Recommendations', recTitle: 'П’ять пріоритетів для керованого зростання', recLead: 'Кожен пріоритет пов’язаний із конкретним результатом аналізу та пояснює, яку дію варто виконати далі.', limitationsEyebrow: '07 · Limitations', limitationsTitle: 'Межі інтерпретації результатів', limitationsLead: 'Ці обмеження показують, де результати є надійним бізнес-сигналом, але ще не доводять причинність або повну прибутковість.', conclusionEyebrow: 'Final Conclusion', conclusionTitle: 'ShopSphere зростає, але якість зростання суттєво відрізняється між каналами, категоріями, регіонами та сегментами клієнтів.', conclusionText: 'Наступний крок компанії — поєднати revenue growth із margin, customer value, return risk та контрольованими експериментами.', openReport: 'Відкрити Report', copied: 'SQL-код скопійовано', fullscreenHint: 'Для навігації між розділами використовуйте ← →', reloadDone: 'Tableau перезавантажено', backToPortfolio: '← Назад до портфоліо'
+        recEyebrow: '06 · Recommendations', recTitle: 'П’ять пріоритетів для керованого зростання', recLead: 'Кожен пріоритет пов’язаний із конкретним результатом аналізу та пояснює, яку дію варто виконати далі.', limitationsEyebrow: '07 · Limitations', limitationsTitle: 'Межі інтерпретації результатів', limitationsLead: 'Ці обмеження показують, де результати є надійним бізнес-сигналом, але ще не доводять причинність або повну прибутковість.', conclusionEyebrow: 'Final Conclusion', conclusionTitle: 'ShopSphere зростає, але якість зростання суттєво відрізняється між каналами, категоріями, регіонами та сегментами клієнтів.', conclusionText: 'Наступний крок компанії — поєднати зростання виручки з маржею, цінністю клієнтів, ризиком повернень і контрольованими експериментами.', openReport: 'Відкрити Report', copied: 'SQL-код скопійовано', fullscreenHint: 'Для навігації між розділами використовуйте ← →', reloadDone: 'Tableau перезавантажено', backToPortfolio: '← Назад до портфоліо', glossaryTitle: 'Словник термінів'
       },
       de: {
         skip: 'Zum Inhalt springen', navOverview: 'Überblick', navData: 'Daten', navSql: 'SQL', navTableau: 'Tableau', navInsights: 'Erkenntnisse', navRecommendations: 'Empfehlungen',
@@ -970,7 +1002,7 @@
         tableauEyebrow: '03 · Interactive Tableau', tableauTitle: 'Interaktive Tableau-Dashboards', tableauLead: 'Hier finden Sie den zentralen Überblick über die Ergebnisse. Der UA/DE-Schalter öffnet die passende Sprachversion; die Tableau-Tabs führen zu CEO Dashboard, Business Cases und A/B Test.', interactiveWorkbook: 'Interaktive Tableau-Arbeitsmappe', reload: 'Neu laden', fullScreen: 'Vollbild', openPublic: 'Tableau Public', tableauLoading: 'Interaktives Dashboard wird geladen', tableauOffline: 'Tableau benötigt Internet. Der übrige Teil der Website funktioniert als eine autonome HTML-Datei.', tableauNote: 'Verwenden Sie die Tableau-Tabs innerhalb der Arbeitsmappe, um von CEO Overview zu Business Cases und Checkout A/B Test zu wechseln.', tableauPoint1: 'höchster monatlicher Nettoumsatz im Dezember 2024', tableauPoint2: 'Organic hat den höchsten, Paid Search den niedrigsten ROAS', tableauPoint3: 'Anteil von Electronics am Kategorie-Nettoumsatz', tableauPoint4: 'des Umsatzes kommen von den Top 5 % der Kunden',
         insightsEyebrow: '04 · Key Insights', insightsTitle: 'Fünf zentrale Management-Erkenntnisse', insightsLead: 'Die Ergebnisse sind nach den wichtigsten Geschäftsbereichen geordnet. Jede Karte zeigt einen Datenfakt, seine Bedeutung und eine empfohlene Handlung.',
         abEyebrow: '05 · Checkout A/B Experiment', abTitle: 'Segmentierte Entscheidung für Variante B', abLead: 'Das Gesamtergebnis bestätigt keinen Vorteil von Variante B für alle Kunden. Ein positiver und statistisch signifikanter Effekt zeigt sich nur bei Neukunden.', decisionBadge: 'Entscheidung', decisionTitle: 'Kein Rollout für alle Kunden', decisionText: 'Variante B nur für Neukunden einführen, Variante A für Bestandskunden beibehalten und weiter beobachten.', decision1: 'Neukunden: +$63.29 AOV, p = 0.003', decision2: 'Gesamt: +$5.54, p = 0.513 — kein Nachweis eines Vorteils', decision3: 'Bestandskunden: −$9.14, Ergebnis nicht signifikant', abTableTitle: 'Welch-t-Test: AOV nach Segment', abMethod: 'Analyseeinheit ist die Bestellung. Neukunden = 0–60 Tage nach dem Registrierungsdatum.', segment: 'Segment', newCustomers: 'Neukunden', repeatCustomers: 'Bestandskunden', honestTitle: 'So ist das Ergebnis zu lesen', honestText: 'Die Entscheidung basiert nicht nur auf dem gesamten AOV: Gesamt, Neukunden und Bestandskunden werden gemeinsam mit Differenz, Konfidenzintervall und p-Wert bewertet.',
-        recEyebrow: '06 · Recommendations', recTitle: 'Fünf Prioritäten für steuerbares Wachstum', recLead: 'Jede Priorität ist mit einem konkreten Analyseergebnis verbunden und erklärt die nächste sinnvolle Maßnahme.', limitationsEyebrow: '07 · Limitations', limitationsTitle: 'Grenzen der Ergebnisinterpretation', limitationsLead: 'Diese Grenzen zeigen, wo die Ergebnisse ein verlässliches Geschäftssignal liefern, aber noch keine Kausalität oder vollständige Profitabilität beweisen.', conclusionEyebrow: 'Final Conclusion', conclusionTitle: 'ShopSphere wächst deutlich, aber die Qualität des Wachstums unterscheidet sich stark nach Kanal, Kategorie, Region und Kundensegment.', conclusionText: 'Der nächste Schritt ist, Umsatzwachstum mit Marge, Kundenwert, Retourenrisiko und kontrollierten Experimenten zu verbinden.', openReport: 'Bericht öffnen', copied: 'SQL-Code kopiert', fullscreenHint: 'Mit ← → zwischen den Abschnitten navigieren', reloadDone: 'Tableau wurde neu geladen', backToPortfolio: '← Zurück zum Portfolio'
+        recEyebrow: '06 · Recommendations', recTitle: 'Fünf Prioritäten für steuerbares Wachstum', recLead: 'Jede Priorität ist mit einem konkreten Analyseergebnis verbunden und erklärt die nächste sinnvolle Maßnahme.', limitationsEyebrow: '07 · Limitations', limitationsTitle: 'Grenzen der Ergebnisinterpretation', limitationsLead: 'Diese Grenzen zeigen, wo die Ergebnisse ein verlässliches Geschäftssignal liefern, aber noch keine Kausalität oder vollständige Profitabilität beweisen.', conclusionEyebrow: 'Final Conclusion', conclusionTitle: 'ShopSphere wächst deutlich, aber die Qualität des Wachstums unterscheidet sich stark nach Kanal, Kategorie, Region und Kundensegment.', conclusionText: 'Der nächste Schritt ist, Umsatzwachstum mit Marge, Kundenwert, Retourenrisiko und kontrollierten Experimenten zu verbinden.', openReport: 'Bericht öffnen', copied: 'SQL-Code kopiert', fullscreenHint: 'Mit ← → zwischen den Abschnitten navigieren', reloadDone: 'Tableau wurde neu geladen', backToPortfolio: '← Zurück zum Portfolio', glossaryTitle: 'Glossar'
       }
     };
 
@@ -1036,20 +1068,57 @@
       ]
     };
 
-    const LIMITATIONS = {
+    const GLOSSARY = {
       uk: [
-        ['Marketing attribution','Attributed Revenue залежить від моделі атрибуції. Історичний ROAS не гарантує таку саму ефективність після масштабування.'],
-        ['Customer Value','Average Customer Spend — історичний LTV proxy, а не прогнозований lifetime value. У даних немає CAC та повної customer profitability.'],
-        ['Product Profitability','Category margin не включає logistics, warehousing, marketing і return-processing costs, тому це не Net Profit.'],
-        ['Discount Analysis','Зв’язок високих discounts із нижчою loyalty є кореляцією, а не доказом причинності.'],
-        ['A/B Test','Рішення базується на AOV. Для повного rollout потрібні conversion rate, abandonment, technical errors і profitability.']
+        ['KPI', 'Key Performance Indicator — ключовий показник ефективності бізнесу.'],
+        ['AOV', 'Average Order Value — середній чек одного замовлення.'],
+        ['ROAS', 'Return on Ad Spend — виручка, яку приносить кожен долар рекламного бюджету.'],
+        ['ROI', 'Return on Investment — окупність інвестицій.'],
+        ['LTV', 'Lifetime Value — довічна цінність клієнта, скільки він приносить виручки за весь час співпраці.'],
+        ['CAC', 'Customer Acquisition Cost — вартість залучення одного нового клієнта.'],
+        ['JOIN', 'Об’єднання даних із двох таблиць в один результат за спільним ключем (наприклад, order_id).'],
+        ['GROUP BY', 'Групування рядків для підрахунку підсумків (сум, середніх) по категоріях.'],
+        ['CTE', 'Common Table Expression — тимчасовий іменований підзапит, що спрощує складний SQL-код.'],
+        ['COUNT(DISTINCT …)', 'Підрахунок кількості унікальних значень, щоб уникнути подвійного рахування після об’єднання таблиць.'],
+        ['Grain', 'Рівень деталізації одного рядка даних (наприклад, «одне замовлення» чи «один товар у замовленні»).'],
+        ['p-value', 'Ймовірність отримати такий результат випадково, якщо реальної різниці немає. Менше значення — сильніший доказ ефекту.'],
+        ['Confidence interval', 'Довірчий інтервал — діапазон, у якому з високою ймовірністю лежить справжнє значення показника.'],
+        ['Welch t-test', 'Статистичний тест для порівняння середніх двох груп, який не вимагає однакової дисперсії.'],
+        ['Variant A/B', 'Дві версії продукту чи інтерфейсу, які порівнюють в експерименті, щоб визначити ефективнішу.']
       ],
       de: [
-        ['Marketingattribution','Der attribuierte Umsatz hängt vom Attributionsmodell ab. Historischer ROAS garantiert keine identische Effizienz nach der Skalierung.'],
-        ['Kundenwert','Average Customer Spend ist ein historischer LTV-Proxy und kein prognostizierter Lifetime Value. CAC und vollständige Kundenprofitabilität fehlen.'],
+        ['KPI', 'Key Performance Indicator — zentrale Geschäftskennzahl.'],
+        ['AOV', 'Average Order Value — durchschnittlicher Bestellwert.'],
+        ['ROAS', 'Return on Ad Spend — Umsatz, den jeder investierte Werbe-Euro/Dollar erzeugt.'],
+        ['ROI', 'Return on Investment — Kapitalrendite.'],
+        ['LTV', 'Lifetime Value — der Gesamtumsatz, den ein Kunde über die gesamte Beziehung erzeugt.'],
+        ['CAC', 'Customer Acquisition Cost — Kosten für die Gewinnung eines neuen Kunden.'],
+        ['JOIN', 'Verknüpfung von Daten aus zwei Tabellen zu einem Ergebnis über einen gemeinsamen Schlüssel (z. B. order_id).'],
+        ['GROUP BY', 'Gruppierung von Zeilen zur Berechnung von Summen oder Durchschnitten je Kategorie.'],
+        ['CTE', 'Common Table Expression — eine benannte Zwischenabfrage, die komplexen SQL-Code vereinfacht.'],
+        ['COUNT(DISTINCT …)', 'Zählt eindeutige Werte, um Doppelzählungen nach einem JOIN zu vermeiden.'],
+        ['Grain', 'Detailgrad einer Datenzeile (z. B. „eine Bestellung“ oder „eine Position innerhalb einer Bestellung“).'],
+        ['p-value', 'Wahrscheinlichkeit, ein solches Ergebnis rein zufällig zu erhalten, wenn kein realer Unterschied besteht. Kleiner = stärkerer Beleg.'],
+        ['Confidence interval', 'Konfidenzintervall — der Bereich, in dem der wahre Wert mit hoher Wahrscheinlichkeit liegt.'],
+        ['Welch t-test', 'Statistischer Test zum Vergleich zweier Mittelwerte, ohne gleiche Varianz vorauszusetzen.'],
+        ['Variant A/B', 'Zwei Versionen eines Produkts oder Interfaces, die im Experiment verglichen werden, um die wirksamere zu ermitteln.']
+      ]
+    };
+
+    const LIMITATIONS = {
+      uk: [
+        ['Marketing attribution','Attributed Revenue (виручка, приписана каналу) залежить від моделі атрибуції. Історичний ROAS (return on ad spend — окупність рекламних витрат) не гарантує таку саму ефективність після масштабування.'],
+        ['Customer Value','Average Customer Spend — це проксі для LTV (lifetime value, довічна цінність клієнта), а не прогнозоване значення. У даних немає CAC (customer acquisition cost — вартість залучення клієнта) та повної рентабельності клієнта.'],
+        ['Product Profitability','Маржа категорії не включає логістику, складські витрати, маркетинг і обробку повернень, тому це не чистий прибуток (Net Profit).'],
+        ['Discount Analysis','Зв’язок високих знижок із нижчою лояльністю — це кореляція, а не доказ причинності.'],
+        ['A/B Test','Рішення базується на AOV (average order value — середній чек замовлення). Для повного впровадження потрібні дані про конверсію, покинуті кошики, технічні помилки та рентабельність.']
+      ],
+      de: [
+        ['Marketingattribution','Der attribuierte Umsatz (Revenue, dem Kanal zugeschrieben) hängt vom Attributionsmodell ab. Historischer ROAS (Return on Ad Spend – Rendite der Werbeausgaben) garantiert keine identische Effizienz nach der Skalierung.'],
+        ['Kundenwert','Average Customer Spend ist ein Proxy für den LTV (Lifetime Value – langfristiger Kundenwert) und kein prognostizierter Wert. CAC (Customer Acquisition Cost – Kosten der Kundengewinnung) und vollständige Kundenprofitabilität fehlen.'],
         ['Produktrentabilität','Die Kategoriemarge enthält keine Logistik-, Lager-, Marketing- und Retourenbearbeitungskosten und ist deshalb kein Nettogewinn.'],
         ['Rabattanalyse','Der Zusammenhang zwischen hohen Rabatten und geringerer Loyalität ist eine Korrelation und kein Kausalitätsnachweis.'],
-        ['A/B-Test','Die Entscheidung basiert auf AOV. Für einen vollständigen Rollout fehlen Conversion Rate, Abbruchquote, technische Fehler und Profitabilität.']
+        ['A/B-Test','Die Entscheidung basiert auf dem AOV (Average Order Value – durchschnittlicher Bestellwert). Für einen vollständigen Rollout fehlen Conversion Rate, Abbruchquote, technische Fehler und Profitabilität.']
       ]
     };
 
@@ -1085,6 +1154,7 @@
       renderInsights();
       renderRecommendations();
       renderLimitations();
+      renderGlossary();
       loadTableau();
     }
 
@@ -1128,6 +1198,12 @@
       $('#recommendations-grid').innerHTML = RECOMMENDATIONS[currentLang]
         .map(([title,text,evidence]) => `<article class="recommendation"><h3>${escapeHTML(title)}</h3><p>${escapeHTML(text)}</p><span class="evidence">${escapeHTML(evidence)}</span></article>`)
         .join('');
+    }
+
+    function renderGlossary() {
+      $('#glossary-list').innerHTML = GLOSSARY[currentLang].map(([term, def]) =>
+        `<div class="glossary-item"><dl style="margin:0"><dt>${escapeHTML(term)}</dt><dd>${escapeHTML(def)}</dd></dl></div>`
+      ).join('');
     }
 
     function renderLimitations() {
@@ -1241,6 +1317,10 @@
       });
     });
     $('#header-fullscreen').addEventListener('click', openSiteFullscreen);
+    $('#glossary-open').addEventListener('click', () => { $('#glossary-overlay').hidden = false; });
+    $('#glossary-close').addEventListener('click', () => { $('#glossary-overlay').hidden = true; });
+    $('#glossary-overlay').addEventListener('click', e => { if (e.target.id === 'glossary-overlay') $('#glossary-overlay').hidden = true; });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#glossary-overlay').hidden) $('#glossary-overlay').hidden = true; });
     $('#reload-tableau').addEventListener('click', () => { loadTableau(true); showToast(I18N[currentLang].reloadDone); });
     $('#fullscreen-tableau').addEventListener('click', async () => { try { await $('#tableau-card').requestFullscreen?.(); } catch {} setTimeout(scaleTableauFrame, 120); });
     document.addEventListener('fullscreenchange', () => setTimeout(scaleTableauFrame, 120));
